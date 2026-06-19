@@ -1,0 +1,70 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Search Results - College Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1>Search Results</h1>
+            {% if query %}
+            <p class="lead text-muted">Search results for: <strong>"{{ query }}"</strong></p>
+            {% else %}
+            <p class="lead text-muted">Enter a search term to find books</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- New Search -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <form method="get" class="d-flex gap-2">
+                <input type="text" name="q" class="form-control" placeholder="Search books..." value="{{ query }}">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="row">
+        {% for book in books %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                {% if book.book_cover %}
+                <img src="{{ book.book_cover.url }}" class="card-img-top" alt="{{ book.title }}" style="height: 250px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                    <i class="bi bi-book text-white" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ book.title }}</h5>
+                    <p class="card-text text-muted small">by {{ book.author.name }}</p>
+                    <p class="card-text small">Category: {{ book.category.name }}</p>
+                    <p class="card-text small">ISBN: {{ book.isbn }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        {% if book.is_available %}
+                        <span class="badge bg-success">{{ book.available_copies }} Available</span>
+                        {% else %}
+                        <span class="badge bg-danger">Not Available</span>
+                        {% endif %}
+                        <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary btn-sm">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <i class="bi bi-search"></i> 
+                {% if query %}
+                No books found matching your search query.
+                {% else %}
+                Start searching to find books!
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

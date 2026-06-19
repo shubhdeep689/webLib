@@ -1,0 +1,87 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Books - College Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1>Books Catalog</h1>
+            <p class="text-muted">Browse and search all books in the library</p>
+        </div>
+    </div>
+
+    <!-- Filter and Search Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <select name="category" class="form-select">
+                        <option value="">-- All Categories --</option>
+                        {% for category in categories %}
+                        <option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="author" class="form-select">
+                        <option value="">-- All Authors --</option>
+                        {% for author in authors %}
+                        <option value="{{ author.pk }}" {% if selected_author == author.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ author.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" placeholder="Search by title or ISBN" value="{{ search_query }}">
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Books Display -->
+    <div class="row">
+        {% for book in books %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                {% if book.book_cover %}
+                <img src="{{ book.book_cover.url }}" class="card-img-top" alt="{{ book.title }}" style="height: 250px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                    <i class="bi bi-book text-white" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ book.title }}</h5>
+                    <p class="card-text text-muted small">by {{ book.author.name }}</p>
+                    <p class="card-text small">
+                        <strong>ISBN:</strong> {{ book.isbn }}<br>
+                        <strong>Category:</strong> {{ book.category.name }}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        {% if book.is_available %}
+                        <span class="badge bg-success">{{ book.available_copies }} Available</span>
+                        {% else %}
+                        <span class="badge bg-danger">Not Available</span>
+                        {% endif %}
+                        <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary btn-sm">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No books found matching your criteria.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Reserve Book - College Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1>Reserve Book</h1>
+            <hr>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">{{ book.title }}</h5>
+                    <p class="card-text">by {{ book.author.name }}</p>
+                    <p class="text-muted">ISBN: {{ book.isbn }}</p>
+                    <p>
+                        {% if book.is_available %}
+                        <span class="badge bg-success">{{ book.available_copies }} copies available</span>
+                        {% else %}
+                        <span class="badge bg-danger">Currently not available - {{ book.available_copies|add:1 }} on hold</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <form method="post" class="needs-validation">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="student_id" class="form-label">Student Enrollment ID</label>
+                    <input type="text" class="form-control" id="student_id" name="student_id" placeholder="Enter enrollment ID" required>
+                    <small class="form-text text-muted">Enter your enrollment ID to reserve this book</small>
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>Reservation Information:</strong>
+                    <ul class="mb-0">
+                        <li>Reservations are held for 7 days</li>
+                        <li>You will be notified when the book is ready for pickup</li>
+                        <li>Maximum reservations per student: 10</li>
+                    </ul>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex">
+                    <button type="submit" class="btn btn-primary">Confirm Reservation</button>
+                    <a href="{% url 'book_detail' book.pk %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

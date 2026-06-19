@@ -1,0 +1,63 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Return Book - College Library{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1>Return Book</h1>
+            <hr>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">{{ borrow_record.book.title }}</h5>
+                    <p class="card-text">Student: {{ borrow_record.student.get_full_name }}</p>
+                    <p class="text-muted">Enrollment ID: {{ borrow_record.student.enrollment_id }}</p>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Borrow Details</h5>
+                            <p><strong>Borrow Date:</strong> {{ borrow_record.borrow_date|date:"M d, Y H:i" }}</p>
+                            <p><strong>Due Date:</strong> {{ borrow_record.due_date|date:"M d, Y" }}</p>
+                            <p><strong>Days Borrowed:</strong> {{ borrow_record.borrow_date|timesince:borrow_record.borrow_date }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card {% if borrow_record.is_overdue %}border-danger{% else %}border-success{% endif %}">
+                        <div class="card-body">
+                            <h5 class="card-title">Fine Information</h5>
+                            {% if borrow_record.is_overdue %}
+                            <div class="alert alert-danger mb-2">
+                                <strong>OVERDUE!</strong>
+                            </div>
+                            <p><strong>Current Fine:</strong> ${{ borrow_record.calculate_fine }}</p>
+                            {% else %}
+                            <p class="text-success"><strong>✓ Returned On Time</strong></p>
+                            <p><strong>Fine:</strong> $0.00</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" class="needs-validation">
+                {% csrf_token %}
+                <div class="alert alert-warning">
+                    <strong>Confirm Return:</strong> Are you sure you want to return this book? Click the button below to complete the return process.
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex">
+                    <button type="submit" class="btn btn-success btn-lg">Confirm Return</button>
+                    <a href="{% url 'student_detail' borrow_record.student.pk %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
